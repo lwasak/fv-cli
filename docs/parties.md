@@ -7,7 +7,7 @@ A party is a buyer you invoice. You give fv a **tax number**; it fetches the nam
 | Polish company or sole trader | `--nip`, 10 digits with a valid checksum | MF VAT White List |
 | Company in another EU country | `--vat-id`, country prefix plus number, for example `DE123456789` | EU VIES |
 
-Your own details (the seller) come the same way from `seller.nip`; `seller.name` and `seller.address` in the config override the registry values.
+Your own details (the seller) come the same way from `seller.nip`; `seller.name` and `seller.address` in the config override the registry values. The White List lists a sole trader by first name and surname only, so set `seller.name` if you want your business name on the invoice.
 
 ## Add a buyer
 
@@ -30,7 +30,7 @@ Things to know:
 - **VIES** needs a requester: fv sends your `seller.nip`, so VIES returns a **consultation number** that proves when you checked the buyer's VAT id. Set `seller.nip` first.
 - **Greece** uses the prefix `EL`, not `GR`. A Polish buyer is added with `--nip`, never with a `PL` VAT id.
 - VIES often returns `---` for the name or address. Then fv asks you to supply them: `fv party add athens --vat-id EL123456783 --name "Deigma A.E." --address "Ermou 5, 105 63 Athina"`. The values are written into the party's table and win over the registry from then on.
-- A buyer that the White List does not know ("Niezarejestrowany") is refused with exit code 2. fv does not invoice such a NIP, even with `name` and `address` set. A buyer that is registered but **not an active VAT payer** is accepted with a warning that names the status.
+- A buyer that the White List does not know ("Niezarejestrowany") is refused with exit code 2, unless you give **both** `name` and `address` in the party's table. Then fv takes the party from the config and warns that it is not on the VAT White List. A buyer that is registered but **not an active VAT payer** is accepted with a warning that names the status.
 
 ## Show what fv knows
 

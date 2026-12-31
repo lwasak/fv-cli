@@ -116,7 +116,7 @@ currency = "EUR"
 - **`defaults.line_template`** tokens: `{month_name}` (Polish, nominative, lower case: `październik`), `{month_name_en}` (`October`) and `{year}`. They use the month of the **sale date**. `--desc` overrides it for one invoice.
 - **`defaults.payment_days`**: a due date is always written; with nothing set it is 14 days after the issue date.
 - **`defaults.bank_account`** is required to issue an invoice. A Polish IBAN is written on the invoice as 26 digits.
-- **`seller.name` and `seller.address`** are needed only when the White List has none for you; otherwise leave them out and the registry values are used.
+- **`seller.name` and `seller.address`** replace the White List values. Without them the registry is used, which for a **sole trader** gives only the first name and surname, not the business name. To print the full business name, set `seller.name`, for example `name = "Example Studio Jan Kowalski"`.
 - **`items.<key>`**: quote `unit_price` and `quantity` (`unit_price = "120,00"`); a TOML number is refused when the file is read. The price is in the invoice currency and is never converted: an item with `currency = "PLN"` cannot go on a EUR invoice. `gtin` needs a valid GS1 check digit. `name` may use the tokens of `line_template`.
 - **`bank_name` and `swift`** are written to the invoice next to the account. `swift` is normalised (spaces removed, upper case). A SWIFT whose country differs from the account's country is only a warning.
 - **`parties.<alias>`**: set exactly one of `nip` and `vat_id`. The alias is 1 to 32 characters: lower-case letters, digits, `_` and `-`, starting with a letter or a digit.
@@ -233,7 +233,7 @@ How the sale date (P_6) is derived from the issue date.
 
 ### `defaults.line_template`
 
-Description of the single line from --net or --qty/--unit-price, used when --desc is not given. Not used by --item or --line, whose lines bring their own description.
+Description of the single line from --net or --qty/--unit-price, used when --desc is not given. Not used by --item or --line, whose lines bring their own description, nor by --net for a party with exactly one saved item.
 
 - Type: `string`
 - Default: `Usługi za {month_name} {year}`

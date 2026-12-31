@@ -31,6 +31,8 @@ fv version
 
 **What to do.**
 
+- **`lookup wl-api.mf.gov.pl: no such host`** is not an outage. The Ministry moved the White List to `wykazpodatnikowvat.mf.gov.pl` and switched the old address off on 1 December 2026. fv 0.1.0 still uses the old one: update fv.
+- If a service moves again before there is a new fv, set its address in [`[endpoints]`](config-reference.md), and remove it after you update.
 - Try again later. VIES in particular is unavailable now and then, per member state.
 - For a buyer in VIES that is down, add the party later or, if the VAT id is right, wait; fv cannot create the consultation number without the service.
 - A buyer the registry reports as **not registered** is also exit code 2 and is a different problem: check the number with the buyer.
@@ -51,6 +53,7 @@ fv version
 Specific cases:
 
 - **Duplicate (code 440).** KSeF already has an invoice with this content. fv prints `the invoice is already in KSeF as <KSeF number>`. Find that number with your records; do not resend. The local draft is `rejected` and carries a duplicate marker with that original number (`fv show` and `fv status` print it). `fv discard` keeps it as `void-draft` and **never releases its number**, even when it is the latest, because KSeF already uses it: the next invoice gets the next number. When the original is one of this invoice's own earlier sends (you lost the answer and sent again), fv notices and records the invoice as `accepted` with its KSeF number and UPO instead.
+- **`<number> is already used in KSeF by ...`** (exit code 1). fv noticed the duplicate before sending: another invoice of yours has this number, usually one issued on another computer. Run `fv discard <number>` and issue the invoice again; it gets the next free number.
 - **The issue date is after today.** KSeF rejects invoices dated in the future, and fv refuses to send them before KSeF can. Discard the draft and issue it on or after that date.
 - **Refusals that are not about the invoice.** The rule: only an answer that is about the **invoice** makes it `rejected` (for example 21001 unreadable, 21402 wrong size, 21403 wrong hash, 21405 validation, or a final status such as 450). An answer about the login, the rate limit or the **session** is not: 401, 403, 429, and the session codes 21155 (invoice limit of the session), 21173 (no such session), 21180 (session status does not allow sending) and 21184 (session temporarily unavailable, for example KSeF maintenance). KSeF stored nothing in those cases, so fv puts the invoice back to `draft` (exit code 1) and says so. Send it again after fixing the cause (`fv ksef check`) or waiting; every send opens a new session.
 - A rejected invoice can never be sent again, as it is. That is intended.
@@ -99,6 +102,7 @@ Exit code 3 means the credential or the login failed. The message says which:
 
 KSeF allows **20 metadata queries per hour** per context, and a long range needs one query per 92 days and per direction (sales and purchases). One run makes at most 10. When the limit is reached (HTTP 429) or the budget is spent, fv prints the rows it has, says so on stderr and exits 1; nothing is lost, the rows already received are cached.
 
+- `fv issue` uses one of these queries too (more when the numbering period is a year), to see which numbers are taken. At the limit it warns, uses the cached rows and still creates the draft. `--no-ksef-check` saves the query.
 - Wait for the time KSeF names (fv prints it when KSeF gives one) and run `fv list` again.
 - Ask for less: `fv list --as buyer` or `--as seller` makes half the queries, and `--month` or a short `--from`/`--to` fewer windows.
 - `fv list --offline` shows the archive and what is cached without asking KSeF, and `fv show` of an invoice you already showed never asks either (`fv show --offline` guarantees it never asks).
@@ -139,6 +143,8 @@ To fix, renew it: [Setup, renew the certificate](setup.md#4-renew-the-certificat
 **An amount on the invoice is not the one you typed.** You probably typed an unquoted amount with a comma in Windows PowerShell 5.1. See [Amounts](amounts.md); always write `--net "18500,43"`.
 
 **The keyring is unavailable (Linux server).** fv falls back to `FV_SECRET_KSEF_<ENV>_<NIP>` and logs a warning. `fv init` itself cannot import there; see the note in [Setup](setup.md#where-the-passphrase-lives).
+
+**The seller is your own name, not your business name.** The White List lists a sole trader by first name and surname only. Set `seller.name` in the config to the full business name; see the [config reference](config-reference.md).
 
 **`not registered` for a buyer.** The White List does not know the NIP for that date (status `Niezarejestrowany`). Check the number, and whether the buyer is in the register. A buyer that really has a NIP but is not a VAT payer (a foundation, an association, a public body) can still be invoiced: give both `name` and `address` in `[parties.<alias>]` (or `fv party add ... --name ... --address ...`). fv then takes the party from the config and warns that it is not on the VAT White List.
 
