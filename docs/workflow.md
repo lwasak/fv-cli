@@ -1,6 +1,6 @@
 # Workflow: issue, show, send, status
 
-`fv` never sends anything by accident. The normal path has four steps, and only the third touches KSeF:
+`fv` never sends anything by accident. The normal path has four steps, and only the third sends an invoice. (`fv issue` does ask KSeF, read-only, which numbers you already used.)
 
 ```text
 fv issue   ->   fv show   ->   fv send   ->   fv status
@@ -77,8 +77,9 @@ What `fv issue` did, in order:
 1. Checked the config and every input. Mistakes stop here, before any lookup or number is used.
 2. Looked up the **seller** and the **buyer** in the registries (cached; see [Parties](parties.md)). If a lookup fails, exit code 2 and **no number is taken**.
 3. For a foreign currency, fetched the NBP exchange rate ([below](#foreign-currency)).
-4. **Reserved the next invoice number** and wrote `invoice.xml` and `meta.json` into the archive ([Numbering and archive](numbering-and-archive.md)). If anything fails after the number was reserved, the number is released again.
-5. Printed the invoice, with the environment first, and the hint that nothing was sent.
+4. Logged in to KSeF and asked which numbers of this numbering period you already used (`KSeF test: 0 invoices` above), so an invoice issued on another computer is not numbered twice. If KSeF cannot be reached, or no certificate is imported, fv says so and uses the rows cached earlier. `--no-ksef-check` skips this step.
+5. **Reserved the next invoice number** and wrote `invoice.xml` and `meta.json` into the archive ([Numbering and archive](numbering-and-archive.md)). If anything fails after the number was reserved, the number is released again.
+6. Printed the invoice, with the environment first, and the hint that nothing was sent.
 
 The invoice is now a **draft**. It owns its number. Look at the preview with care:
 
@@ -130,7 +131,7 @@ fv issue --to acme --item dev=160 --line "desc=Hosting {month_name_en} {year}; p
 - `--line` adds an ad-hoc line from **named fields separated by `;`**: `desc` (required), `price` (net unit price) **or** `net` (the line's net amount, quantity 1), and optionally `qty`, `unit`, `rate`, `index`, `pkwiu`, `gtin`. Quote the whole value. `qty` cannot be used with `net`. A `;` cannot be part of a value; put text like that in an item instead.
 - The names are there on purpose. A price and a quantity are both numbers, so a positional form would turn a swapped pair into a valid invoice with the wrong amount.
 - Both flags may be repeated and mixed. The lines appear **in the order you type them**.
-- Without any line flag, the items listed in the party's table are billed: `items = ["dev", "support"]` under `[parties.acme]` makes `fv issue --to acme` bill both. Any line flag replaces that list.
+- Without any line flag, the items listed in the party's table are billed: `items = ["dev", "support"]` under `[parties.acme]` makes `fv issue --to acme` bill both. Any line flag replaces that list, with one exception: when the list holds exactly one item, `--net` bills that item at the given amount and keeps its text, unit, VAT rate and codes (`--desc` still changes the text). With several items, fv prints a note that they are not used.
 - `--net`, `--qty`, `--unit-price` and `--desc` describe one line, so they cannot be combined with `--item` or `--line`.
 - The **VAT rate** of a line is, in this order: its own `rate=` or the item's `vat_rate`; then `--rate`; then the party's `vat_rate`; then `[defaults]`. A product with its own rate (books at 5%) therefore keeps it when you pass `--rate`. The preview shows the rate of every line.
 - The **unit** is the line's `unit=` or the item's `unit`, then the party's, then `[defaults]`, then `usł.`.

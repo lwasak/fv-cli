@@ -21,7 +21,7 @@ Command-line tool for issuing Polish VAT invoices (FA(3)) and sending them to KS
 
 ## Status
 
-Verified live against the **KSeF DEMO** environment on 2026-10-31: certificate (XAdES) login, and PLN and EUR invoices accepted with a UPO. The **TEST and PROD environments have not been exercised yet.**
+Verified live against the **KSeF DEMO** environment on 2026-10-31: certificate (XAdES) login, and PLN and EUR invoices accepted with a UPO. **PROD** has accepted invoices sent with fv since November 2026. The **TEST environment has not been exercised yet.**
 
 This project is **not affiliated with the Polish Ministry of Finance** (Ministerstwo Finansów) or the KSeF programme. It is **not tax or accounting advice**. Check every invoice before you send it, and use `fv` at your own risk.
 
@@ -189,7 +189,7 @@ fv party add acme --nip 5252248481
 fv issue --to acme --net "1,00"
 ```
 
-This creates a local draft and reserves the next invoice number. Nothing is sent. Quote the amount: PowerShell and other shells can mangle an unquoted comma ([docs/amounts.md](docs/amounts.md)).
+This creates a local draft and reserves the next invoice number, after asking KSeF which numbers you already used (so a second computer does not repeat one). Nothing is sent. Quote the amount: PowerShell and other shells can mangle an unquoted comma ([docs/amounts.md](docs/amounts.md)).
 
 ```text
 ENVIRONMENT: DEMO
@@ -278,7 +278,7 @@ fv --env prod ksef check
 
 - The KSeF private key is stored encrypted as you imported it; it is decrypted in memory for one signature and not kept. The passphrase is never a flag or a config value: OS keyring, environment variable or a no-echo prompt.
 - Passphrases, tokens and PESEL are redacted from logs and output. All files are user-only (0600/0700, protected ACL on Windows) and written atomically.
-- TLS 1.2+ with the system trust store, no option to skip verification, fixed service addresses, no redirects. A send is posted once and never retried.
+- TLS 1.2+ with the system trust store, no option to skip verification, no redirects. Service addresses are built in; the config can override them, but a KSeF address must stay under `mf.gov.pl`. A send is posted once and never retried.
 - The local archive is not encrypted and holds buyer names and addresses: use full-disk encryption and protect backups.
 
 Read [docs/security.md](docs/security.md) for what `fv` protects and what you must protect.

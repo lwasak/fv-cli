@@ -75,7 +75,7 @@ var Reference = []Entry{
 	{
 		Key: "defaults.line_template", Type: "string", Default: "Usługi za {month_name} {year}",
 		Allowed: "text with the tokens {month_name} {month_name_en} {year}, 1-512 characters", Example: `line_template = "Consulting for {month_name} {year}"`,
-		Description: "Description of the single line from --net or --qty/--unit-price, used when --desc is not given. Not used by --item or --line, whose lines bring their own description.",
+		Description: "Description of the single line from --net or --qty/--unit-price, used when --desc is not given. Not used by --item or --line, whose lines bring their own description, nor by --net for a party with exactly one saved item.",
 	},
 	{
 		Key: "defaults.unit", Type: "string", Default: "usł.",
