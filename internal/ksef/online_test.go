@@ -220,7 +220,8 @@ func TestPublicKeys_OldCacheWithoutKeyIDStillParses(t *testing.T) {
 func TestOnline_NonRSACertificateFailsAndWipesKey(t *testing.T) {
 	f := ksefake.New(t)
 	f.Respond("GET", "/security/public-key-certificates", 200, body(t, goodEntry(t))) // P-256
-	c := newTestClient(t, f, config.EnvTest, t.TempDir(), nil)
+	now := t0
+	c := clientAt(t, f, config.EnvTest, t.TempDir(), &now)
 	_, err := OpenOnlineSession(context.Background(), c, &Session{accessToken: "x"}, seqReader(48, 1))
 	if err == nil || !strings.Contains(err.Error(), "RSA") {
 		t.Fatalf("err = %v", err)

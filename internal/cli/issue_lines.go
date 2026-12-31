@@ -218,6 +218,12 @@ func (s *session) resolveLines(cfg *config.Config, f issueFlags, set issueSettin
 	switch {
 	case len(f.lines) > 0:
 		return linesFromFlags(cfg, f, set)
+	case f.net != "" && f.qty == "" && f.unitPrice == "" && len(party.Items) == 1:
+		spec, err := netOnItem(cfg, party.Items[0], f, set)
+		if err != nil {
+			return nil, err
+		}
+		return []invoice.LineSpec{spec}, nil
 	case f.usesSingleLine():
 		spec, err := singleLine(f, set)
 		if err != nil {
@@ -226,11 +232,41 @@ func (s *session) resolveLines(cfg *config.Config, f issueFlags, set issueSettin
 			}
 			return nil, err
 		}
+		if len(party.Items) > 0 {
+			_, _ = fmt.Fprintf(s.deps.Stderr, "note: the saved items of [parties.%s] (%s) are not used, because the line comes from the flags\n",
+				f.to, strings.Join(party.Items, ", "))
+		}
 		return []invoice.LineSpec{spec}, nil
 	case len(party.Items) > 0:
 		return linesFromPartyItems(cfg, f, set)
 	}
 	return nil, errors.New("give a net amount, or quantity with unit price, or --item/--line, or set items in [parties." + f.to + "]")
+}
+
+// netOnItem builds the line of a party with exactly one saved item when only the amount is
+// given: the item's text, unit, VAT rate and codes with the --net amount as quantity 1.
+func netOnItem(cfg *config.Config, key string, f issueFlags, set issueSettings) (invoice.LineSpec, error) {
+	a, err := money.ParseAmount(f.net)
+	if err != nil {
+		return invoice.LineSpec{}, fmt.Errorf("--net: %w", err)
+	}
+	source := fmt.Sprintf("--net with items.%s (parties.%s.items)", key, f.to)
+	spec, err := fromItem(cfg, key, nil, source, set)
+	if err != nil {
+		return spec, err
+	}
+	if spec.Rate.Code == "" {
+		return spec, fmt.Errorf("line 1 (%s): %s", source, noRateHint(true))
+	}
+	if err := validate.NoControl(f.desc); err != nil {
+		return spec, fmt.Errorf("--desc: %w", err)
+	}
+	if strings.TrimSpace(f.desc) != "" {
+		spec.Template = f.desc
+	}
+	// The price is not the item's, so the line does not claim to be priced from it.
+	spec.Item, spec.Qty, spec.UnitPrice, spec.Net = "", nil, nil, &a
+	return spec, nil
 }
 
 // singleLine builds the one line the --net, --qty, --unit-price and --desc flags describe.

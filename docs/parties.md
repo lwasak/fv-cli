@@ -104,7 +104,7 @@ Exactly one of `nip` and `vat_id` must be set in a party table; `fv config valid
 ### Bank name, SWIFT and saved items
 
 - **`bank_name` and `swift`** describe the bank account and are written next to it on the invoice. They always come from the **same table as the `bank_account` in use**: a party with its own `bank_account` does not get the bank name or SWIFT of `[defaults]`, and setting either in a party table without `bank_account` is a config error. Give the party its own `bank_name` and `swift` when you give it its own account.
-- **`items`** is a list of keys of `[items.<key>]` tables, for example `items = ["dev", "support"]`. `fv issue --to <alias>` with no `--net`, `--item` or `--line` bills those items; any line flag replaces the list. See [Workflow](workflow.md#several-lines-and-saved-items).
+- **`items`** is a list of keys of `[items.<key>]` tables, for example `items = ["dev", "support"]`. `fv issue --to <alias>` with no `--net`, `--item` or `--line` bills those items; any line flag replaces the list. One exception: when the list holds exactly one item, `--net` changes only the amount and keeps the item's text, unit, VAT rate and codes. See [Workflow](workflow.md#several-lines-and-saved-items).
 
 ## Registries always use production data
 

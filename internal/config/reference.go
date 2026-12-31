@@ -114,6 +114,36 @@ var Reference = []Entry{
 		Description: "Days a cached seller registry entry stays fresh.",
 	},
 	{
+		Key: "endpoints.ksef_test", Type: "string", Default: "https://api-test.ksef.mf.gov.pl/v2",
+		Allowed: "https URL on a host under mf.gov.pl that is not the host of another environment", Example: `ksef_test = "https://api-test.ksef.mf.gov.pl/v2"`,
+		Description: "KSeF API address of the test environment.",
+	},
+	{
+		Key: "endpoints.ksef_demo", Type: "string", Default: "https://api-demo.ksef.mf.gov.pl/v2",
+		Allowed: "https URL on a host under mf.gov.pl that is not the host of another environment", Example: `ksef_demo = "https://api-demo.ksef.mf.gov.pl/v2"`,
+		Description: "KSeF API address of the demo environment.",
+	},
+	{
+		Key: "endpoints.ksef_prod", Type: "string", Default: "https://api.ksef.mf.gov.pl/v2",
+		Allowed: "https URL on a host under mf.gov.pl that is not the host of another environment", Example: `ksef_prod = "https://api.ksef.mf.gov.pl/v2"`,
+		Description: "KSeF API address of the production environment.",
+	},
+	{
+		Key: "endpoints.white_list", Type: "string", Default: "https://wykazpodatnikowvat.mf.gov.pl",
+		Allowed: "https URL without a query", Example: `white_list = "https://wykazpodatnikowvat.mf.gov.pl"`,
+		Description: "Address of the VAT White List; fv adds the /api/search path.",
+	},
+	{
+		Key: "endpoints.vies", Type: "string", Default: "https://ec.europa.eu/taxation_customs/vies/rest-api",
+		Allowed: "https URL without a query", Example: `vies = "https://ec.europa.eu/taxation_customs/vies/rest-api"`,
+		Description: "Address of the EU VIES REST API.",
+	},
+	{
+		Key: "endpoints.nbp", Type: "string", Default: "https://api.nbp.pl",
+		Allowed: "https URL without a query", Example: `nbp = "https://api.nbp.pl"`,
+		Description: "Address of the NBP exchange rate API; fv adds /api/exchangerates.",
+	},
+	{
 		Key: "parties.<alias>.nip", Type: "string", Default: "none",
 		Allowed: "10 digits; set exactly one of nip or vat_id", Example: `nip = "5260250274"`,
 		Description: "Polish NIP of the party named <alias>.",
@@ -186,7 +216,7 @@ var Reference = []Entry{
 	{
 		Key: "parties.<alias>.items", Type: "array of strings", Default: "none (lines come from flags)",
 		Allowed: "keys of [items.<key>], at least one", Example: `items = ["dev", "support"]`,
-		Description: "Saved items billed to this party when no --net, --qty, --item or --line is given.",
+		Description: "Saved items billed to this party when no --net, --qty, --item or --line is given. With --net and exactly one saved item, that item is billed at the --net amount.",
 	},
 	{
 		Key: "items.<key>.name", Type: "string", Default: "none (required)",

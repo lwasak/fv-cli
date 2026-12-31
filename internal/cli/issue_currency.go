@@ -16,11 +16,11 @@ import (
 // sale date, or the issue date when it is earlier). Input problems (unknown currency, no rate
 // within ten days, a tax point whose rate is not published yet) are usage errors (exit 1); a
 // failed NBP call is a registry-style failure (exit 2).
-func (s *session) exchangeFor(ctx context.Context, _ *runContext, currency string, issue, sale time.Time) (*store.Exchange, error) {
+func (s *session) exchangeFor(ctx context.Context, rc *runContext, currency string, issue, sale time.Time) (*store.Exchange, error) {
 	if currency == "" || currency == "PLN" {
 		return nil, nil
 	}
-	base, hc := s.endpoint("nbp", nbp.BaseURL)
+	base, hc := s.endpoint("nbp", firstNonEmpty(rc.Config.Endpoints.NBP, nbp.BaseURL))
 	taxPoint := nbp.TaxPoint(issue, sale)
 	r, err := nbp.New(base, hc, s.deps.now).MidBefore(ctx, currency, taxPoint)
 	switch {

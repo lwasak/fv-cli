@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	goImage         = "golang:1.26.10-bookworm"
+	goImage         = "golang:1.26.12-bookworm"
 	goreleaserImage = "goreleaser/goreleaser:v2.19.0"
 	govulncheckPkg  = "golang.org/x/vuln/cmd/govulncheck@v1.9.0"
 	gosecPkg        = "github.com/securego/gosec/v2/cmd/gosec@v2.30.0"

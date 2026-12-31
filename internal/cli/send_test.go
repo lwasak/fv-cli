@@ -112,8 +112,8 @@ func newSendFx(t *testing.T, pre func(*ksefake.Fake)) *sendFx {
 
 func (fx *sendFx) importCred(env config.Env) {
 	fx.t.Helper()
-	now := time.Now()
-	c := credtest.New(fx.t, credtest.Spec{OrganizationIdentifier: "VATPL-" + ksefNIP, NotBefore: now.Add(-24 * time.Hour), NotAfter: now.Add(30 * 24 * time.Hour)})
+	// the default validity starts far in the past, so it covers the fixed clock on any real date
+	c := credtest.New(fx.t, credtest.Spec{OrganizationIdentifier: "VATPL-" + ksefNIP})
 	src := credentials.ImportSource{P12: credtest.P12(fx.t, c, ksefPass)}
 	if err := credentials.Import(src, fx.dataDir, env, ksefNIP, ksefPass); err != nil {
 		fx.t.Fatal(err)
@@ -166,7 +166,7 @@ func (fx *sendFx) run(args ...string) (code int, stdout, stderr string) {
 
 func (fx *sendFx) issue(extra ...string) string {
 	fx.t.Helper()
-	code, out, errs := fx.run(append([]string{"issue", "--to", "acme", "--net", "100"}, extra...)...)
+	code, out, errs := fx.run(append([]string{"issue", "--to", "acme", "--net", "100", "--no-ksef-check"}, extra...)...)
 	if code != 0 {
 		fx.t.Fatalf("issue: exit %d\n%s\n%s", code, out, errs)
 	}
@@ -849,7 +849,7 @@ func TestSend_ProdYesAloneAborts10(t *testing.T) {
 	fx2 := newSendFx(t, nil)
 	fx2.importCred(config.EnvProd)
 	fx2.noConfirm = true
-	code, out, errs := fx2.run("--env", "prod", "issue", "--to", "acme", "--net", "100", "--send", "--yes")
+	code, out, errs := fx2.run("--env", "prod", "issue", "--to", "acme", "--net", "100", "--send", "--yes", "--no-ksef-check")
 	if code != 10 || len(fx2.fake.Requests()) != 0 || !strings.Contains(out, "ENVIRONMENT: PROD") {
 		t.Errorf("issue --send --yes on prod: exit %d, requests %d\n%s\n%s", code, len(fx2.fake.Requests()), out, errs)
 	}

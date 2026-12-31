@@ -118,6 +118,9 @@ func (s *session) ksefAuth(ctx context.Context, rc *runContext, l *slog.Logger) 
 	if s.deps.KSeFEndpoint != nil {
 		base, hc := s.deps.KSeFEndpoint(rc.Env)
 		client = ksef.NewClientAt(rc.Env, base, hc, rc.Paths.DataDir, l)
+	} else if base := rc.Config.Endpoints.KSeFOverride(rc.Env); base != "" {
+		_, _ = fmt.Fprintf(s.deps.Stderr, "note: KSeF %s address from the config: %s\n", rc.Env, base)
+		client = ksef.NewClientAt(rc.Env, base, ksef.NewHTTPClient(), rc.Paths.DataDir, l)
 	} else if client, err = ksef.NewClient(rc.Env, rc.Paths.DataDir, l); err != nil {
 		return nil, nil, certReport{}, err
 	}
