@@ -24,6 +24,7 @@ import (
 	"github.com/lwasak/fv-cli/internal/logging"
 	"github.com/lwasak/fv-cli/internal/secrets"
 	"github.com/lwasak/fv-cli/internal/useragent"
+	"github.com/lwasak/fv-cli/internal/validate"
 )
 
 // Deps are the process-level collaborators commands use, injected so tests
@@ -45,12 +46,12 @@ type Deps struct {
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
 	// KSeFEndpoint is a Go-only test seam that points the KSeF client at a stand-in server.
-	// Nil (as in DefaultDeps) means the fixed per-environment URL and the hardened client.
-	// No flag, config key or environment variable can set it.
+	// Nil (as in DefaultDeps) means the per-environment URL ([endpoints] in the config, else
+	// built in) and the hardened client.
 	KSeFEndpoint func(config.Env) (baseURL string, client *http.Client)
 	// Endpoints is a Go-only test seam for the public registries and NBP, like KSeFEndpoint.
-	// service is "whitelist", "vies" or "nbp". Nil (as in DefaultDeps) means the fixed URL
-	// and httpx.NewClient(). No flag, config key or environment variable can set it.
+	// service is "whitelist", "vies" or "nbp". Nil (as in DefaultDeps) means the URL from
+	// [endpoints] in the config, else the built-in one, and httpx.NewClient().
 	Endpoints func(service string) (baseURL string, client *http.Client)
 	// Confirm asks the user to confirm a send and returns the typed answer; nil means a line
 	// read from the terminal on stdin, and unavailable when stdin is not a terminal.
@@ -200,6 +201,11 @@ func (s *session) requireConfig(cmd *cobra.Command) (*runContext, error) {
 	env, err := config.ResolveEnv(s.envFlag, cfg.Ksef.Environment)
 	if err != nil {
 		return nil, err
+	}
+	// Checked here, not only by the commands that validate the whole config: every command
+	// that reaches the network gets its addresses from this config.
+	if findings := validate.Endpoints(cfg.Endpoints); len(findings) > 0 {
+		return nil, fmt.Errorf("the config is invalid: %s", findings[0])
 	}
 	return &runContext{Paths: paths, Config: cfg, Env: env}, nil
 }

@@ -63,7 +63,7 @@ func newListFx(t *testing.T) *listFx {
 	t.Helper()
 	fx := &listFx{sendFx: newSendFx(t, nil)}
 	fx.noConfirm = true
-	if code, _, errs := fx.run("issue", "--to", "acme", "--net", "100", "--send", "--yes"); code != 0 {
+	if code, _, errs := fx.run("issue", "--to", "acme", "--net", "100", "--send", "--yes", "--no-ksef-check"); code != 0 {
 		t.Fatalf("issue --send: exit %d: %s", code, errs)
 	}
 	fx.noConfirm = false

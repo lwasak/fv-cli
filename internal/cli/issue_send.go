@@ -90,6 +90,9 @@ func (s *session) checkSendable(rc *runContext, m *store.Meta) error {
 	default:
 		return fmt.Errorf("%s is in state %s and cannot be sent", m.Number, m.State)
 	}
+	if err := s.checkNumberFree(rc, m); err != nil {
+		return err
+	}
 	if m.Env != rc.Env {
 		return fmt.Errorf("%s belongs to the %s environment; it cannot be sent to %s", m.Number, strings.ToUpper(string(m.Env)), strings.ToUpper(string(rc.Env)))
 	}

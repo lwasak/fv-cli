@@ -63,7 +63,7 @@ type Client struct {
 	skippedRecords atomic.Int64
 }
 
-// NewClient returns a client for env using its fixed base URL and the hardened HTTP
+// NewClient returns a client for env using its built-in base URL and the hardened HTTP
 // client. dataDir holds the public-key cache; log receives one line per request.
 func NewClient(env config.Env, dataDir string, log *slog.Logger) (*Client, error) {
 	base := BaseURL(env)
@@ -73,9 +73,9 @@ func NewClient(env config.Env, dataDir string, log *slog.Logger) (*Client, error
 	return NewClientAt(env, base, NewHTTPClient(), dataDir, log), nil
 }
 
-// NewClientAt is for Go callers that must reach a stand-in server (tests); no flag, config
-// key or environment variable leads here. Every request is still refused unless baseURL is
-// https, and redirects are never followed.
+// NewClientAt is NewClient at another address: a validated [endpoints] override, or a stand-in
+// server in tests. Every request is still refused unless baseURL is https, and redirects are
+// never followed.
 func NewClientAt(env config.Env, baseURL string, hc *http.Client, dataDir string, log *slog.Logger) *Client {
 	cp := *hc
 	cp.CheckRedirect = noRedirect

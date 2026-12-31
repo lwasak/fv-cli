@@ -102,6 +102,7 @@ func Config(cfg *config.Config) []Finding {
 	if cfg.Registry.CacheTTL != nil {
 		add("registry.cache_ttl", CacheTTL(*cfg.Registry.CacheTTL))
 	}
+	out = append(out, Endpoints(cfg.Endpoints)...)
 	aliases := make([]string, 0, len(cfg.Parties))
 	for a := range cfg.Parties {
 		aliases = append(aliases, a)

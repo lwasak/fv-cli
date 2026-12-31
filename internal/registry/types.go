@@ -13,10 +13,10 @@ import (
 	"time"
 )
 
-// Fixed production hosts. They are constants on purpose: no flag, config key or environment
-// variable can change them (tests use Endpoints).
+// Built-in production addresses. endpoints.white_list and endpoints.vies in the config override
+// them. The White List moved here on 2026-10-15; its old host wl-api.mf.gov.pl is gone.
 const (
-	DefaultWhiteListURL = "https://wl-api.mf.gov.pl"
+	DefaultWhiteListURL = "https://wykazpodatnikowvat.mf.gov.pl"
 	DefaultVIESURL      = "https://ec.europa.eu/taxation_customs/vies/rest-api"
 )
 
@@ -104,7 +104,7 @@ type Party struct {
 	Warnings []string `json:"-"`
 }
 
-// Endpoints locates the registries. Zero values mean the fixed production URLs and a
+// Endpoints locates the registries. Zero values mean the built-in production URLs and a
 // hardened httpx client.
 type Endpoints struct {
 	WhiteList string

@@ -23,6 +23,12 @@ reset = "monthly"
 
 There must be exactly one `{SEQ}` token. Between tokens you may use the letters `A-Z a-z`, digits, and `/ - _ .`. Examples: `{SEQ}/{YYYY}` gives `7/2026`; `FV-{YY}{MM}-{SEQ:4}` gives `FV-2610-0007`.
 
+### Invoices issued on another computer
+
+The counters live on one computer. So before `fv issue` takes a number it asks KSeF, with one read-only query, for your sales of the numbering period, and continues after the highest number that fits your pattern, whether it was used here or there. If KSeF cannot be reached, fv warns and uses the rows cached by earlier queries; compare the number with `fv list` before you send. `--no-ksef-check` skips the question. A draft on another computer that was never sent is not in KSeF, so fv cannot know its number.
+
+`fv send` also refuses a draft whose number the cached KSeF rows show on another invoice of yours.
+
 ### When the sequence starts again
 
 `numbering.reset` is `monthly`, `yearly` or `never`. When it is not set, fv derives it from the pattern: `monthly` if the pattern has `{MM}` and a year token, `yearly` if it has only a year token, otherwise `never`. fv **refuses a reset whose period is not visible in the pattern**, for example `monthly` with `FV/{YYYY}/{SEQ}`, because it would produce the same number twice. `fv config validate` reports it.

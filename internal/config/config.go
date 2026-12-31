@@ -8,6 +8,7 @@ type Config struct {
 	Defaults  Defaults         `toml:"defaults"`
 	Numbering Numbering        `toml:"numbering"`
 	Registry  Registry         `toml:"registry"`
+	Endpoints Endpoints        `toml:"endpoints"`
 	Parties   map[string]Party `toml:"parties"`
 	Items     map[string]Item  `toml:"items"`
 }

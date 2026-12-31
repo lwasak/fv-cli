@@ -77,6 +77,8 @@ type Reservation struct {
 	Seq        int
 	CounterKey string
 	Dir        string
+	// Skipped is true when the counter jumped over numbers already used elsewhere.
+	Skipped bool
 }
 
 type counter struct {
@@ -192,6 +194,12 @@ func (s *Store) invoiceDir(env config.Env, issueYear int, number string) (string
 // writes a "reserved" meta.json before releasing the lock, so no number is ever without a
 // folder. pattern must already be validated; reset must fit it.
 func (s *Store) Reserve(ctx context.Context, env config.Env, pattern string, reset numbering.Reset, issue time.Time) (Reservation, error) {
+	return s.ReserveAfter(ctx, env, pattern, reset, issue, 0)
+}
+
+// ReserveAfter is Reserve with a floor: the number comes after both the local counter and
+// used, the highest sequence number known to be taken elsewhere (KSeF) in the same period.
+func (s *Store) ReserveAfter(ctx context.Context, env config.Env, pattern string, reset numbering.Reset, issue time.Time, used int) (Reservation, error) {
 	var res Reservation
 	if err := checkEnv(env); err != nil {
 		return res, err
@@ -208,7 +216,8 @@ func (s *Store) Reserve(ctx context.Context, env config.Env, pattern string, res
 		if err != nil {
 			return err
 		}
-		seq := st.last(env, key) + 1
+		last := st.last(env, key)
+		seq := max(last, used) + 1
 		number, err := numbering.Render(pattern, issue, seq)
 		if err != nil {
 			return err
@@ -245,7 +254,7 @@ func (s *Store) Reserve(ctx context.Context, env config.Env, pattern string, res
 			_ = os.RemoveAll(dir)
 			return err
 		}
-		res = Reservation{Env: env, Number: number, Seq: seq, CounterKey: key, Dir: dir}
+		res = Reservation{Env: env, Number: number, Seq: seq, CounterKey: key, Dir: dir, Skipped: used > last}
 		return nil
 	})
 	return res, err

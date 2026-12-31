@@ -307,6 +307,64 @@ Days a cached seller registry entry stays fresh.
 - Allowed: `1-365 (days)`
 - Example: `cache_ttl = 30`
 
+## Table `[endpoints]`
+
+The addresses of the services fv talks to. Leave this table out unless a service has moved before you could update fv: an address set here also hides a newer built-in one after an update.
+
+### `endpoints.ksef_test`
+
+KSeF API address of the test environment.
+
+- Type: `string`
+- Default: `https://api-test.ksef.mf.gov.pl/v2`
+- Allowed: `https URL on a host under mf.gov.pl that is not the host of another environment`
+- Example: `ksef_test = "https://api-test.ksef.mf.gov.pl/v2"`
+
+### `endpoints.ksef_demo`
+
+KSeF API address of the demo environment.
+
+- Type: `string`
+- Default: `https://api-demo.ksef.mf.gov.pl/v2`
+- Allowed: `https URL on a host under mf.gov.pl that is not the host of another environment`
+- Example: `ksef_demo = "https://api-demo.ksef.mf.gov.pl/v2"`
+
+### `endpoints.ksef_prod`
+
+KSeF API address of the production environment.
+
+- Type: `string`
+- Default: `https://api.ksef.mf.gov.pl/v2`
+- Allowed: `https URL on a host under mf.gov.pl that is not the host of another environment`
+- Example: `ksef_prod = "https://api.ksef.mf.gov.pl/v2"`
+
+### `endpoints.white_list`
+
+Address of the VAT White List; fv adds the /api/search path.
+
+- Type: `string`
+- Default: `https://wykazpodatnikowvat.mf.gov.pl`
+- Allowed: `https URL without a query`
+- Example: `white_list = "https://wykazpodatnikowvat.mf.gov.pl"`
+
+### `endpoints.vies`
+
+Address of the EU VIES REST API.
+
+- Type: `string`
+- Default: `https://ec.europa.eu/taxation_customs/vies/rest-api`
+- Allowed: `https URL without a query`
+- Example: `vies = "https://ec.europa.eu/taxation_customs/vies/rest-api"`
+
+### `endpoints.nbp`
+
+Address of the NBP exchange rate API; fv adds /api/exchangerates.
+
+- Type: `string`
+- Default: `https://api.nbp.pl`
+- Allowed: `https URL without a query`
+- Example: `nbp = "https://api.nbp.pl"`
+
 ## Table `[parties.<alias>]`
 
 ### `parties.<alias>.nip`
@@ -437,7 +495,7 @@ SWIFT/BIC of the party's own bank_account.
 
 ### `parties.<alias>.items`
 
-Saved items billed to this party when no --net, --qty, --item or --line is given.
+Saved items billed to this party when no --net, --qty, --item or --line is given. With --net and exactly one saved item, that item is billed at the --net amount.
 
 - Type: `array of strings`
 - Default: `none (lines come from flags)`

@@ -24,7 +24,7 @@ fv handles two things worth stealing: the **private key** that logs in to KSeF o
 ### Transport
 
 - All traffic uses **TLS 1.2 or newer** with the system's trust store, and there is **no option to skip certificate checks**.
-- The addresses of KSeF, the White List, VIES and NBP are **fixed in the program**. No flag, config key or environment variable can point fv at another server, and fv does not follow redirects.
+- The addresses of KSeF, the White List, VIES and NBP are **built into the program**; `[endpoints]` in the config can override them, for the case that a service moves. They must be `https`, no flag or environment variable sets them, and fv does not follow redirects. A **KSeF** address must be on a host under `mf.gov.pl` and may not be the host of another environment, so a changed config cannot send your login or an invoice to a stranger, or a demo invoice to production. fv prints a note whenever a KSeF address from the config is used. The other three are public registries, but they supply names, addresses and rates for your invoices: whoever can edit your config can change what they answer.
 - Requests carry timeouts and bounded response sizes.
 - The invoice is **encrypted** for KSeF (AES-256-CBC with a fresh key per session; the key is wrapped for the Ministry's public certificate). The session key and IV are removed from memory when the session closes.
 - A send is **posted once and never retried**. Only reads are retried, and only when KSeF answers 429 (too many requests).

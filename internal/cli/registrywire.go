@@ -40,10 +40,10 @@ func (e *quotaError) Unwrap() error        { return e.err }
 func (e *quotaError) Is(target error) bool { return target == registry.ErrQuota }
 
 // registry builds the party resolver for a run: data dir, cache TTL, seller NIP (VIES
-// requester) and the White List and VIES endpoints (fixed URLs unless Deps.Endpoints is set).
+// requester) and the White List and VIES endpoints ([endpoints] in the config, else built in).
 func (s *session) registry(rc *runContext, l *slog.Logger, counter registry.Counter) *registry.Resolver {
-	wlURL, wlClient := s.endpoint("whitelist", registry.DefaultWhiteListURL)
-	viesURL, viesClient := s.endpoint("vies", registry.DefaultVIESURL)
+	wlURL, wlClient := s.endpoint("whitelist", firstNonEmpty(rc.Config.Endpoints.WhiteList, registry.DefaultWhiteListURL))
+	viesURL, viesClient := s.endpoint("vies", firstNonEmpty(rc.Config.Endpoints.VIES, registry.DefaultVIESURL))
 	days := defaultCacheTTLDays
 	if rc.Config.Registry.CacheTTL != nil {
 		days = *rc.Config.Registry.CacheTTL

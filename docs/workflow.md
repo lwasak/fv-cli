@@ -40,6 +40,7 @@ fv issue --to acme --net "8500,43"
 <!-- transcript:issue -->
 ```text
 $ fv issue --to acme --net "8500,43"
+KSeF test: 0 invoices
 ENVIRONMENT: TEST
 
 Invoice:   FV/2026/10/001   [draft]
@@ -142,6 +143,7 @@ VAT is added up once per rate from the line net amounts, not line by line; [Amou
 <!-- transcript:issue-multi -->
 ```text
 $ fv issue --to acme --item dev=40 --line "desc=Hosting {month_name_en} {year}; price=19,99; unit=mies."
+KSeF test: 1 invoice
 ENVIRONMENT: TEST
 
 Invoice:   FV/2026/10/003   [draft]
@@ -435,6 +437,7 @@ fv issue --to acme --net "2000" --currency EUR
 <!-- transcript:issue-eur -->
 ```text
 $ fv issue --to acme --net 2000 --currency EUR
+KSeF test: 1 invoice
 ENVIRONMENT: TEST
 
 Invoice:   FV/2026/10/002   [draft]

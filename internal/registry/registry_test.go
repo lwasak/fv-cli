@@ -600,8 +600,8 @@ func TestSanitize(t *testing.T) {
 }
 
 func TestRegistry_NoLiveHosts(t *testing.T) {
-	// The defaults are the fixed production hosts ...
-	if DefaultWhiteListURL != "https://wl-api.mf.gov.pl" || !strings.HasPrefix(DefaultVIESURL, "https://ec.europa.eu/") {
+	// The defaults are the production hosts ...
+	if DefaultWhiteListURL != "https://wykazpodatnikowvat.mf.gov.pl" || !strings.HasPrefix(DefaultVIESURL, "https://ec.europa.eu/") {
 		t.Fatalf("default URLs changed: %s %s", DefaultWhiteListURL, DefaultVIESURL)
 	}
 	// ... a Resolver with zero Endpoints aims at them (the guard transport blocks the call) ...
@@ -613,7 +613,7 @@ func TestRegistry_NoLiveHosts(t *testing.T) {
 	r := NewResolver(t.TempDir(), Endpoints{Client: guard}, nil, time.Hour, func() time.Time { return t0 }, nil, sellerNIP)
 	_, _ = r.Resolve(context.Background(), "a", nipParty(buyerNIP), t0, PurposeAdd)
 	_, _ = r.Resolve(context.Background(), "b", config.Party{VatID: "DE123456789"}, t0, PurposeAdd)
-	if fmt.Sprint(hosts) != "[wl-api.mf.gov.pl ec.europa.eu]" {
+	if fmt.Sprint(hosts) != "[wykazpodatnikowvat.mf.gov.pl ec.europa.eu]" {
 		t.Errorf("hosts = %v", hosts)
 	}
 	// ... and every other test in this package talks to its httptest server only.

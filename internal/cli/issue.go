@@ -37,7 +37,7 @@ var buildFA3 = fa3.Build
 type issueFlags struct {
 	to, net, qty, unitPrice, rate, currency, issueDate, saleDate, desc string
 	lines                                                              []lineArg // --item and --line, in command-line order
-	validate, send, yes                                                bool
+	validate, send, yes, noKSeFCheck                                   bool
 }
 
 func newIssueCmd(s *session) *cobra.Command {
@@ -48,7 +48,7 @@ func newIssueCmd(s *session) *cobra.Command {
 		Long: "Builds an FA(3) invoice for a configured party and stores it as a draft in the archive. " +
 			"fv looks the seller and the buyer up in the registries (White List or VIES) before it takes " +
 			"a number, computes the amounts, reserves the next invoice number, writes invoice.xml and " +
-			"meta.json and prints the invoice with the environment shown first. It never contacts KSeF " +
+			"meta.json and prints the invoice with the environment shown first. Before it takes the number it asks KSeF, read-only, which numbers you already used in the numbering period, so an invoice issued on another computer is not numbered twice; --no-ksef-check skips that, and when KSeF cannot be reached fv warns and uses the cached rows. Nothing is sent to KSeF " +
 			"unless --send is given: then it shows the preview, asks for confirmation and sends the stored draft " +
 			"(see fv send; prod needs the typed word PRODUCTION). Without --send the output ends with " +
 			"how to send the draft later. Use fv discard to drop a draft.\n\n" +
@@ -98,6 +98,7 @@ func newIssueCmd(s *session) *cobra.Command {
 	fl.Var(&lineArgs{dst: &f.lines, kind: kindItem}, "item", "bill a saved item, <key> or <key>=<qty>, e.g. dev=160 or \"dev=1,5\"; repeatable, in order, mixable with --line (default: none; the party's items are used when no line flag is given)")
 	fl.Var(&lineArgs{dst: &f.lines, kind: kindSpec}, "line", "add a line from named fields separated by ';': desc (required), price or net (one of them), qty, unit, rate, index, pkwiu, gtin; quote the value; repeatable (default: none)")
 	fl.BoolVar(&f.validate, "validate", false, "also validate the XML against the FA(3) schema with xmllint, which must be on PATH (default: off)")
+	fl.BoolVar(&f.noKSeFCheck, "no-ksef-check", false, "do not ask KSeF which numbers are used; rely on the archive and the cached KSeF rows (default: off, KSeF is asked)")
 	fl.BoolVar(&f.send, "send", false, "after storing the draft, ask for confirmation and send it to KSeF (default: off, nothing is sent)")
 	fl.BoolVar(&f.yes, "yes", false, "with --send: skip the y/N question on test and demo; never skips the PRODUCTION confirmation (default: off)")
 	return cmd
@@ -278,9 +279,15 @@ func (s *session) runIssue(cmd *cobra.Command, f issueFlags) error {
 
 	// Everything that can fail on the inputs has run; only now take a number.
 	st := s.store(rc)
-	rsv, err := st.Reserve(ctx, rc.Env, pattern, reset, comp.IssueDate)
+	used := s.highestKSeFSeq(cmd, rc, pattern, reset, comp.IssueDate, !f.noKSeFCheck)
+	rsv, err := st.ReserveAfter(ctx, rc.Env, pattern, reset, comp.IssueDate, used)
 	if err != nil {
 		return err
+	}
+	if rsv.Skipped {
+		if prev, err := numbering.Render(pattern, comp.IssueDate, used); err == nil {
+			_, _ = fmt.Fprintf(s.deps.Stderr, "note: %s is already used in KSeF, so this invoice is %s\n", prev, rsv.Number)
+		}
 	}
 	meta, xmlBytes, err := s.assemble(ctx, rc, f, set, comp, exch, seller, buyer, rsv.Number, now)
 	if err == nil {
