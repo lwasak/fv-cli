@@ -5,7 +5,7 @@ go 1.26.10
 require (
 	github.com/beevik/etree v1.8.1
 	github.com/pelletier/go-toml/v2 v2.4.3
-	github.com/russellhaering/goxmldsig v1.6.1
+	github.com/russellhaering/goxmldsig v1.6.2
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78
